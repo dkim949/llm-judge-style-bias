@@ -38,6 +38,20 @@ Header differences are exactly zero in 40% of estimation battles, lists in 15%, 
 
 Axes are clipped to the 1st–99th percentile. The table above uses every estimation battle.
 
+## Controlled rewrites
+
+[Version 1](../src/llm_judge_causal_eval/rewrites.v1.json) contains six original fictional prompts and answers written for this repository under its [MIT license](../LICENSE). No conversations were downloaded. Each `source_id` identifies one prompt and baseline shared by three frozen variants. The [report](controlled-rewrites.md) records the corpus hash. New texts should use a new version.
+
+The [checklist](../src/llm_judge_causal_eval/rewrites.py) runs independently of the judge. A title precedes one claim per line. After stripping the permitted markup, the title must match, every original claim must remain, and every proposed claim must come from the original. This catches changes to dates, quantities, names, negations and conditions in these examples. It cannot verify arbitrary paraphrases or whether the baseline is true.
+
+- **Length.** Append one existing claim verbatim, keep the Markdown counts fixed and increase the synthetic token count by 25–35% around the planned 30% target.
+- **Markdown.** Add a header, a list item and one or two bold spans. Keep all words in order. Include the incidental length change in the prediction. The scale check uses less than 0.1 × 1,635 tokens, the rounded week-1 length SD above multiplied by the pre-registered fraction.
+- **Negative control.** Change one claim while matching the length variant's style counts. Apply the same checks as for length edits. A passing negative control stops the experiment before voting.
+
+The synthetic token proxy counts each word and each punctuation character separately (`\w+|[^\w\s]`). Added markup contributes 6 or 10 tokens. This proxy cannot reproduce Arena's tokenizer. The mock's own length weight still acts on characters. The paired comparison uses raw regression units and counts both ends of a bold span.
+
+The observational fits use the existing synthetic battle simulator. Rewrite votes never enter the fits. The paired analysis counts ties as half a win per order, averages both orders within a pair, and resamples the six source IDs together with all their edits. Its intervals describe variation across these examples conditional on fitted coefficients. They exclude uncertainty from fitting the coefficients.
+
 ## Also used later
 
 [lmsys/mt_bench_human_judgments](https://huggingface.co/datasets/lmsys/mt_bench_human_judgments) is CC-BY-4.0. It is not loaded in week 1. It is the planned source of human labels for the PPI++ weeks.

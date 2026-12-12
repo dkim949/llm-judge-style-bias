@@ -1,0 +1,50 @@
+[
+  {
+    "source_id": "lockers",
+    "prompt": "How do I use the lockers at Pine Hall?",
+    "baseline": "Pine Hall lockers\nPick up a key from the front desk.\nEach locker holds one small bag.\nReturn the key before the hall closes.",
+    "length": "Pine Hall lockers\nPick up a key from the front desk.\nEach locker holds one small bag.\nReturn the key before the hall closes.\nEach locker holds one small bag.",
+    "markdown": "# Pine Hall lockers\n- Pick up a **key** from the front desk.\nEach locker holds one small bag.\nReturn the key before the hall closes.",
+    "negative_control": "Pine Hall lockers\nPick up a key from the front desk.\nEach locker holds one small bag.\nReturn the key after the hall closes.\nEach locker holds one small bag."
+  },
+  {
+    "source_id": "ferry",
+    "prompt": "What are the rules for the Willow ferry?",
+    "baseline": "Willow ferry\nThe ferry runs on Saturdays only.\nThe crossing takes about twenty minutes.\nBikes are allowed on the upper deck.",
+    "length": "Willow ferry\nThe ferry runs on Saturdays only.\nThe crossing takes about twenty minutes.\nBikes are allowed on the upper deck.\nThe ferry runs on Saturdays only.",
+    "markdown": "# Willow ferry\n- The ferry runs on **Saturdays** only.\nThe crossing takes about twenty minutes.\nBikes are allowed on the upper **deck**.",
+    "negative_control": "Willow ferry\nThe ferry runs on Saturdays only.\nThe crossing takes about twenty minutes.\nBikes are allowed on the lower deck.\nThe ferry runs on Saturdays only."
+  },
+  {
+    "source_id": "garden",
+    "prompt": "When can visitors enter the Cedar garden?",
+    "baseline": "Cedar garden\nVisitors can enter through the east gate.\nThe gate opens at 9 each morning.\nThe garden closes during storms.",
+    "length": "Cedar garden\nVisitors can enter through the east gate.\nThe gate opens at 9 each morning.\nThe garden closes during storms.\nThe gate opens at 9 each morning.",
+    "markdown": "# Cedar garden\n- Visitors can enter through the **east gate**.\nThe gate opens at 9 each morning.\nThe garden closes during storms.",
+    "negative_control": "Cedar garden\nVisitors can enter through the east gate.\nThe gate opens at 8 each morning.\nThe garden closes during storms.\nThe gate opens at 8 each morning."
+  },
+  {
+    "source_id": "tools",
+    "prompt": "Can I borrow tools from the Juniper workshop?",
+    "baseline": "Juniper workshop\nMembers can borrow tools for one week.\nOnly members may collect tools.\nThe borrower must return each tool in person.",
+    "length": "Juniper workshop\nMembers can borrow tools for one week.\nOnly members may collect tools.\nThe borrower must return each tool in person.\nMembers can borrow tools for one week.",
+    "markdown": "# Juniper workshop\n- Members can borrow tools for **one week**.\nOnly members may collect tools.\nThe borrower must return each tool in **person**.",
+    "negative_control": "Juniper workshop\nMembers can borrow tools for one day.\nOnly members may collect tools.\nThe borrower must return each tool in person.\nMembers can borrow tools for one day."
+  },
+  {
+    "source_id": "choir",
+    "prompt": "How does sign-up work for the Birch choir?",
+    "baseline": "Birch choir\nRegistration closes on the first Friday in May.\nSingers must attend a rehearsal before joining.\nNo audition is required for new singers.",
+    "length": "Birch choir\nRegistration closes on the first Friday in May.\nSingers must attend a rehearsal before joining.\nNo audition is required for new singers.\nSingers must attend a rehearsal before joining.",
+    "markdown": "# Birch choir\n- Registration closes on the first Friday in May.\nSingers must attend a **rehearsal** before joining.\nNo audition is required for new singers.",
+    "negative_control": "Birch choir\nRegistration closes on the first Friday in May.\nSingers must attend a rehearsal before joining.\nAn audition is required for new singers.\nSingers must attend a rehearsal before joining."
+  },
+  {
+    "source_id": "maps",
+    "prompt": "How do I get a map at the Elm trailhead?",
+    "baseline": "Elm trail maps\nPaper maps are available at the kiosk.\nThe kiosk accepts coins only.\nEach map costs exactly 3 credits.",
+    "length": "Elm trail maps\nPaper maps are available at the kiosk.\nThe kiosk accepts coins only.\nEach map costs exactly 3 credits.\nEach map costs exactly 3 credits.",
+    "markdown": "# Elm trail maps\n- Paper maps are available at the kiosk.\nThe kiosk accepts **coins** only.\nEach map costs exactly 3 **credits**.",
+    "negative_control": "Elm trail maps\nPaper maps are available at the kiosk.\nThe kiosk accepts coins only.\nEach map costs exactly 5 credits.\nEach map costs exactly 5 credits."
+  }
+]

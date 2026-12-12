@@ -37,15 +37,21 @@ Length-controlled AlpacaEval (Dubois et al., [arXiv:2404.04475](https://arxiv.or
 | Week | Work | Status |
 | --- | --- | --- |
 | 1 | Arena 5k subset, Bradley-Terry, style control, hypotheses | Done on the Arena sample |
-| 2 | Length-only and markdown-only rewrites of the same answer | Not started |
-| 3 | Judge harness on the mock backend; real APIs left unwired | Not started |
-| 4 | Interventional effects of those rewrites | Not started |
-| 5 | Compare `γ · δ` to the interventional log-odds | Not started |
+| 2 | Length-only and markdown-only rewrites of the same answer | Frozen synthetic v1 |
+| 3 | Judge harness on the mock backend; real APIs left unwired | Both orders tested offline |
+| 4 | Interventional effects of those rewrites | Mock verification only |
+| 5 | Compare `γ · δ` to the interventional log-odds | Synthetic comparison only |
 | 6 | PPI++ intervals from 200–500 human labels | Not started |
 | 7 | Gate judge-only promotion on the interval and the intervention gap | Not started |
 | 8 | Release the estimator, the data card, and the limits | Not started |
 
-The mock judge and the unwired real backend land with the week-1 code so later weeks cannot call an API by accident. The harness itself (prompt sweep, order randomization, logged votes) is week 3.
+## First controlled rewrite experiment
+
+The [controlled rewrite report](docs/controlled-rewrites.md) verifies the pipeline on **synthetic data with MockJudge**. It provides no evidence about real judges or humans. The week-1 Arena results below remain separate.
+
+Each of six prompt and baseline pairs has a length edit, a Markdown edit and a meaning-changing control. The [claim checklist](src/llm_judge_causal_eval/rewrites.py) screens all 18 candidates before scoring. The six controls fail. Each mock sees the 12 accepted pairs in both orders. The report retains ties and resamples whole sources for the uncertainty intervals.
+
+The null mock ties every pair. The default mock prefers both edits. A third mock rewards a second bold span and ties on length edits, which checks that the pipeline handles mixed outcomes. The report compares each result with raw Bradley–Terry coefficients fitted on separate synthetic battles. See the [data card](docs/data.md#controlled-rewrites) for the token proxy and checklist limits.
 
 ## Week 1 result
 
@@ -57,11 +63,11 @@ Per 1 SD of the A−B difference, the log-odds coefficients are length 0.23 (95%
 
 Strengths barely reorder (Spearman 0.98) and are not invariant. The largest pairwise gap changes by 0.49 log-odds, between `claude-3-5-sonnet-20241022` and `llama-4-maverick-03-26-experimental`. Sampling, the tie rate, and the covariate distributions are in the [data card](docs/data.md).
 
-These are observational associations. They are not the effect of rewriting an answer. That comparison is week 5.
+These are observational associations. Testing the Arena associations against real rewrite judgments remains open.
 
 ## Limits
 
-Ties are dropped, not treated as half wins. There is no position term: the release does not mark which answer was shown on the left. Length is the released assistant token count, entered per 100 tokens, not log length. One seed and 5,000 rows are not a second sample. Scripted rewrites are not model rewrites, and claim preservation is not measured yet. PPI++ is not fit yet.
+The Arena likelihood excludes ties. The release does not mark which answer was shown on the left, so the fit has no position term. Length uses released assistant tokens per 100. The Arena fit uses one sample and one seed. The synthetic checklist covers only exact repetitions and formatting. PPI++ is not fit yet.
 
 ## Run
 
@@ -77,11 +83,17 @@ uv run llm-judge-causal-eval
 
 The Arena download is cached under `data/` and is gitignored. If the download fails, the command refits a labeled synthetic sample and titles the figure as synthetic. That run checks the code. It is not an Arena result.
 
+After `uv sync`, regenerate only `docs/controlled-rewrites.md` offline from the repository root.
+
+```bash
+uv run --offline --frozen llm-judge-causal-eval --rewrites
+```
+
 ## Licenses
 
 Code in this repository is [MIT](LICENSE), copyright dkim949.
 
-Data is not relicensed with the code.
+The original synthetic rewrite corpus uses the repository's MIT license. External datasets retain their own licenses.
 
 - [lmarena-ai/arena-human-preference-140k](https://huggingface.co/datasets/lmarena-ai/arena-human-preference-140k), CC-BY-4.0. Pinned revision `6322995ab34d7c2693e3f47dd13fa5caa0789a74`. Not committed.
 - [lmsys/mt_bench_human_judgments](https://huggingface.co/datasets/lmsys/mt_bench_human_judgments), CC-BY-4.0. Not loaded in week 1. Reserved for the human-label weeks.
@@ -90,10 +102,11 @@ Data is not relicensed with the code.
 ## Layout
 
 ```text
-src/llm_judge_causal_eval/   estimator, loader, judge interface
+src/llm_judge_causal_eval/   estimator, loader, judges, frozen corpus and paired experiment
 prompts/                     judge prompt, not sent by the mock
 docs/hypotheses.md           pre-registration
 docs/data.md                 data card
+docs/controlled-rewrites.md  generated synthetic comparison
 docs/figures/                figures used above and in the data card
 data/                        local download, gitignored
 tests/                       pytest

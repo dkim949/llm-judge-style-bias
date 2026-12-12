@@ -1,4 +1,4 @@
-"""Fit week-1 style control and write the two report figures.
+"""Write the week-1 style figures or the offline controlled-rewrite report.
 
 The coefficient figure is the result. The histograms are the support check for
 the style differences the regression uses. Neither figure is an exploratory dump.
@@ -53,7 +53,7 @@ _DIFF_LABELS = (
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(
-        description="Fit style-controlled Bradley-Terry and write the report figures."
+        description="Report style-controlled Bradley-Terry fits or paired rewrites."
     )
     parser.add_argument(
         "--shard-dir",
@@ -70,15 +70,30 @@ def main(argv: list[str] | None = None) -> None:
         help="Skip Arena and fit the labeled synthetic battles.",
     )
     parser.add_argument(
+        "--rewrites",
+        action="store_true",
+        help="Run the frozen synthetic rewrite experiment offline with MockJudge.",
+    )
+    parser.add_argument(
         "--out-dir",
         type=Path,
-        default=Path("docs/figures"),
+        help="Defaults to docs/ for rewrites or docs/figures/ for the week-1 fit.",
     )
     args = parser.parse_args(argv)
+    if args.rewrites:
+        if args.shard_dir or args.synthetic:
+            parser.error("--rewrites already uses synthetic battles and no shards")
+        from llm_judge_causal_eval.rewrite_report import render_report
+
+        path = (args.out_dir or Path("docs")) / "controlled-rewrites.md"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(render_report(), encoding="utf-8")
+        print(path)
+        return
     summary = run(
         shard_dir=args.shard_dir,
         synthetic=args.synthetic,
-        out_dir=args.out_dir,
+        out_dir=args.out_dir or Path("docs/figures"),
     )
     print(json.dumps(summary, indent=2))
 
