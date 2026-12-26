@@ -8,8 +8,13 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 
 import numpy as np
+import pandas as pd
 
-from llm_judge_causal_eval.bradley_terry import STYLE_COVARIATES
+from llm_judge_causal_eval.bradley_terry import (
+    STYLE_COVARIATES,
+    fit_bradley_terry,
+    style_matrix,
+)
 from llm_judge_causal_eval.judge import Judge
 from llm_judge_causal_eval.rewrites import Rewrite, failed_checks, style_delta
 
@@ -83,3 +88,34 @@ def estimates(rows: list[ScoredPair]) -> tuple[float, float, float]:
     wins = sum((r.wins + r.ties / 2) / 2 for r in rows)
     paired = math.log((wins + 0.5) / (n - wins + 0.5))
     return prediction, paired, paired - prediction
+
+
+def fit_score_coefficients(battles: pd.DataFrame) -> dict[str, float]:
+    """Fit expected A credit with the existing binary Bradley-Terry solver.
+
+    Encode each vote twice so its total weight is constant. The expanded
+    rows are dependent, so never use their sample size or Wald errors.
+    """
+    winner = battles["winner"]
+    if battles.empty or not winner.isin(["model_a", "model_b", "tie"]).all():
+        raise ValueError("expected winner values model_a, model_b or tie")
+    labels = np.column_stack([winner == "model_a", winner != "model_b"])
+    fit = fit_bradley_terry(
+        battles["model_a"].to_numpy().repeat(2),
+        battles["model_b"].to_numpy().repeat(2),
+        labels.astype(int).ravel(),
+        style_matrix(battles).repeat(2, axis=0),
+    )
+    if not fit.converged:
+        raise RuntimeError("half-credit Bradley-Terry fit did not converge")
+    return fit.style_coef
+
+
+def score_estimates(rows: list[ScoredPair]) -> tuple[float, float, float]:
+    """Mean predicted credit, observed credit and their difference in [−1, 1]."""
+    if not rows:
+        raise ValueError("no accepted pairs")
+    logits = np.array([r.prediction for r in rows])
+    predicted = float(np.exp(-np.logaddexp(0.0, -logits)).mean())
+    observed = sum(2 * r.wins + r.ties for r in rows) / (4 * len(rows))
+    return predicted, observed, observed - predicted

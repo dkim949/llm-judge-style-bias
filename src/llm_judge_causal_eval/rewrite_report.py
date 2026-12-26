@@ -8,17 +8,15 @@ from hashlib import sha256
 import numpy as np
 import pandas as pd
 
-from llm_judge_causal_eval.bradley_terry import (
-    STYLE_COVARIATES,
-    fit_bradley_terry,
-    style_matrix,
-)
-from llm_judge_causal_eval.data import decisive, simulate_battles
+from llm_judge_causal_eval.bradley_terry import STYLE_COVARIATES
+from llm_judge_causal_eval.data import simulate_battles
 from llm_judge_causal_eval.intervention import (
     ScoredPair,
     estimates,
     evaluate,
+    fit_score_coefficients,
     resample_sources,
+    score_estimates,
 )
 from llm_judge_causal_eval.judge import MockJudge
 from llm_judge_causal_eval.rewrites import CORPUS, VARIANTS, load_corpus, style_delta
@@ -30,8 +28,9 @@ BOOTSTRAP_SEED = 42
 DRAWS = 2000
 
 
-def _comparison(name: str, rows: list[ScoredPair]) -> list[str]:
+def _comparison(name: str, rows: list[ScoredPair]) -> tuple[list[str], list[str]]:
     samples = list(resample_sources(rows, seed=BOOTSTRAP_SEED, draws=DRAWS))
+    scores = []
     lines = []
     for arm in ("length", "markdown"):
         pairs = [r for r in rows if r.pair.variant == arm]
@@ -39,32 +38,36 @@ def _comparison(name: str, rows: list[ScoredPair]) -> list[str]:
         wins = sum(r.wins for r in pairs)
         ties = sum(r.ties for r in pairs)
         losses = 2 * n - wins - ties
-        score = (wins + ties / 2) / (2 * n)
-        boot = [
-            estimates([r for r in sample if r.pair.variant == arm])
-            for sample in samples
-        ]
-        low, high = np.percentile(boot, [2.5, 97.5], axis=0)
+        draws = [[r for r in sample if r.pair.variant == arm] for sample in samples]
+        predicted, observed, gap = score_estimates(pairs)
+        lo, hi = np.percentile([score_estimates(d)[2] for d in draws], [2.5, 97.5])
+        scores.append(
+            f"| {name} | {arm} | {predicted:.2%} | {observed:.2%} | "
+            f"{100 * gap:z.2f} [{100 * lo:z.2f}, {100 * hi:z.2f}] |"
+        )
+        low, high = np.percentile([estimates(d) for d in draws], [2.5, 97.5], axis=0)
         cells = [
             f"{value:z.4f} [{lo:z.4f}, {hi:z.4f}]"
             for value, lo, hi in zip(estimates(pairs), low, high, strict=True)
         ]
         lines.append(
-            f"| {name} | {arm} | {n} | {wins} / {ties} / {losses} | {score:.1%} | "
+            f"| {name} | {arm} | {n} | {wins} / {ties} / {losses} | {observed:.1%} | "
             + " | ".join(cells)
             + " |"
         )
-    return lines
+    return scores, lines
 
 
 def render_report() -> str:
     """Compare deterministic mocks with fits on separate synthetic battles."""
     pairs = load_corpus()
-    frame = decisive(simulate_battles(n=BATTLES, seed=FIT_SEED).frame)
+    frame = simulate_battles(n=BATTLES, seed=FIT_SEED).frame
     # Opposite outcomes on identical designs force the null MLE to zero.
-    balanced = pd.concat([frame, frame.assign(y=1 - frame["y"])], ignore_index=True)
+    reverse = frame["winner"].replace({"model_a": "model_b", "model_b": "model_a"})
+    balanced = pd.concat([frame, frame.assign(winner=reverse)], ignore_index=True)
     neutral = MockJudge(length_weight=0, header_weight=0, list_weight=0, bold_weight=0)
     bold = MockJudge(length_weight=0, header_weight=-2, list_weight=0, bold_weight=1)
+    scores = []
     comparisons = []
     coefficients = []
     for name, battles, scenarios in [
@@ -75,23 +78,17 @@ def render_report() -> str:
             [("Positive bias", MockJudge()), ("Bold preference", bold)],
         ),
     ]:
-        fit = fit_bradley_terry(
-            battles["model_a"],
-            battles["model_b"],
-            battles["y"].to_numpy(),
-            style_matrix(battles),
-        )
-        if not fit.converged:
-            raise RuntimeError(f"{name} synthetic Bradley-Terry fit did not converge")
-        gamma = fit.style_coef
+        gamma = fit_score_coefficients(battles)
         coefficients.append(
-            f"| {name} | {fit.n:,} | "
+            f"| {name} | {len(battles):,} | "
             + " | ".join(f"{gamma[k]:z.4f}" for k in STYLE_COVARIATES)
             + " |"
         )
         for scenario, judge in scenarios:
             rows, rejected = evaluate(pairs, judge, gamma, seed=ORDER_SEED)
-            comparisons.extend(_comparison(scenario, rows))
+            matched, legacy = _comparison(scenario, rows)
+            scores.extend(matched)
+            comparisons.extend(legacy)
 
     screening = []
     for variant in VARIANTS:
@@ -99,7 +96,7 @@ def render_report() -> str:
         kept = [p for p in cases if p not in rejected]
         deltas = [style_delta(p) for p in kept]
         means = [
-            f"{np.mean([d[k] for d in deltas]):.3f}" if kept else "—"
+            f"{np.mean([d[k] for d in deltas]):.3f}" if kept else "n/a"
             for k in STYLE_COVARIATES
         ]
         screening.append(
@@ -113,6 +110,30 @@ def render_report() -> str:
 
 **Pipeline verification only.** These MockJudge runs provide no evidence about
 real judges or humans. All scenarios use the same frozen pairs.
+
+## Expected and observed rewrite credit
+
+| Scenario | Edit | Predicted | Observed | Gap (points, 95% interval) |
+| --- | --- | ---: | ---: | ---: |
+{"\n".join(scores)}
+
+Each vote earns 1 for a rewrite win, 0.5 for a tie and 0 for a loss.
+For each pair we compare `sigmoid(γ · δ)` with mean credit over both orders,
+then average across sources. Gap is observed minus predicted in percentage
+points. The synthetic training votes have no ties.
+The [measurement plan](measurement.md) specifies how to fit tied votes too.
+
+The intervals resample all six sources with replacement {DRAWS:,} times
+(seed {BOOTSTRAP_SEED}), keeping each source's edits and orders together.
+They hold γ fixed. The mock and simulator have different scoring rules,
+so the gaps exercise the calculation only. Six examples cannot establish
+accuracy on a new population.
+
+## Original log-odds comparison
+
+The original diagnostic averages predictions on the log-odds scale and
+transforms the observed average afterward. Those operations can disagree
+even with correct predictions. Use the score comparison above for the new plan.
 
 | Scenario | Edit | Pairs | W / T / L | Score | Mean γ · δ | Paired log-odds | Gap |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |

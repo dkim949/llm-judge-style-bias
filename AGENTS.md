@@ -4,9 +4,9 @@ This file is the source of truth for coding agents in this repo. Keep it short.
 
 ## Purpose
 
-`llm-judge-causal-eval` checks whether observational style corrections for LLM-as-a-judge recover the effect of actually changing length or markdown, then uses a small set of human labels for a valid win-rate interval.
+`llm-judge-style-bias` tests whether past votes predict preferences for Markdown and length edits. The Python package and CLI retain their original names.
 
-The question, the method, and the roadmap are in `README.md`. Pre-registered hypotheses are in `docs/hypotheses.md`. Do not edit a predicted sign to match a new fit.
+See `docs/studies.md` for tasks and `docs/measurement.md` for the new score comparison. Keep the original hypotheses in `docs/hypotheses.md` intact. Separate Arena evidence, mock checks and future real votes.
 
 ## Setup, run, test
 

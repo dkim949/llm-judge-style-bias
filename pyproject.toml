@@ -1,7 +1,7 @@
 [project]
 name = "llm-judge-causal-eval"
 version = "0.1.0"
-description = "Causal validity of LLM-as-a-judge evaluation: style control versus interventions, then PPI."
+description = "Compare predicted and observed preferences for Markdown and length edits."
 readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"

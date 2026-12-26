@@ -3,6 +3,35 @@
 **Pipeline verification only.** These MockJudge runs provide no evidence about
 real judges or humans. All scenarios use the same frozen pairs.
 
+## Expected and observed rewrite credit
+
+| Scenario | Edit | Predicted | Observed | Gap (points, 95% interval) |
+| --- | --- | ---: | ---: | ---: |
+| Null | length | 50.00% | 50.00% | 0.00 [0.00, 0.00] |
+| Null | markdown | 50.00% | 50.00% | 0.00 [0.00, 0.00] |
+| Positive bias | length | 50.52% | 100.00% | 49.48 [49.46, 49.50] |
+| Positive bias | markdown | 59.75% | 100.00% | 40.25 [39.40, 41.07] |
+| Bold preference | length | 50.52% | 50.00% | -0.52 [-0.54, -0.50] |
+| Bold preference | markdown | 59.75% | 75.00% | 15.25 [-0.59, 31.28] |
+
+Each vote earns 1 for a rewrite win, 0.5 for a tie and 0 for a loss.
+For each pair we compare `sigmoid(γ · δ)` with mean credit over both orders,
+then average across sources. Gap is observed minus predicted in percentage
+points. The synthetic training votes have no ties.
+The [measurement plan](measurement.md) specifies how to fit tied votes too.
+
+The intervals resample all six sources with replacement 2,000 times
+(seed 42), keeping each source's edits and orders together.
+They hold γ fixed. The mock and simulator have different scoring rules,
+so the gaps exercise the calculation only. Six examples cannot establish
+accuracy on a new population.
+
+## Original log-odds comparison
+
+The original diagnostic averages predictions on the log-odds scale and
+transforms the observed average afterward. Those operations can disagree
+even with correct predictions. Use the score comparison above for the new plan.
+
 | Scenario | Edit | Pairs | W / T / L | Score | Mean γ · δ | Paired log-odds | Gap |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Null | length | 6 | 0 / 12 / 0 | 50.0% | 0.0000 [0.0000, 0.0000] | 0.0000 [0.0000, 0.0000] | 0.0000 [0.0000, 0.0000] |
@@ -30,7 +59,7 @@ give zero-width paired intervals. The correction depends on sample size.
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | length | 6 | 0 | 6 | 0.075 | 0.000 | 0.000 | 0.000 |
 | markdown | 6 | 0 | 6 | 0.080 | 1.000 | 1.000 | 3.000 |
-| negative_control | 6 | 6 | 0 | — | — | — | — |
+| negative_control | 6 | 6 | 0 | n/a | n/a | n/a | n/a |
 
 The [checklist](../src/llm_judge_causal_eval/rewrites.py) rejected
 6 of 18 rewrites before scoring. Counts are per scenario.

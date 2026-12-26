@@ -52,8 +52,11 @@ The synthetic token proxy counts each word and each punctuation character separa
 
 The observational fits use the existing synthetic battle simulator. Rewrite votes never enter the fits. The paired analysis counts ties as half a win per order, averages both orders within a pair, and resamples the six source IDs together with all their edits. Its intervals describe variation across these examples conditional on fitted coefficients. They exclude uncertainty from fitting the coefficients.
 
-## Also used later
+## Scope of the next study
 
-[lmsys/mt_bench_human_judgments](https://huggingface.co/datasets/lmsys/mt_bench_human_judgments) is CC-BY-4.0. It is not loaded in week 1. It is the planned source of human labels for the PPI++ weeks.
+The [new comparison](measurement.md) needs unedited and rewritten examples
+scored by the same judge on disjoint source sets. No real judge votes or
+new human labels have been collected. The historical human calibration
+proposal in [the original plan](hypotheses.md) is deferred.
 
-Downloads cache under `data/arena/` and are gitignored.
+Arena downloads cache under `data/arena/` and are gitignored.
