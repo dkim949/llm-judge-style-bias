@@ -1,0 +1,69 @@
+.agents/skills/README.md
+  s_16a7cc35c73ffb::t_ca10fb0610d86a 1-3
+.agents/skills/style-control
+  s_16a7cc35c73ffb::t_2528cb2311a862 1
+.claude/agents/README.md
+  s_16a7cc35c73ffb::t_4f9767b6f36f98 1-5
+.claude/agents/reviewer.md
+  s_16a7cc35c73ffb::t_3728f940f5995c 1-12
+.claude/skills/README.md
+  s_16a7cc35c73ffb::t_7a48716851015a 1-5
+.claude/skills/style-control/SKILL.md
+  s_16a7cc35c73ffb::t_2a2d74c1eff4d2 1-12
+.codex/agents/README.md
+  s_16a7cc35c73ffb::t_eb770d99ee5c5c 1-3
+.codex/agents/reviewer.toml
+  s_16a7cc35c73ffb::t_b4bf5dab45e595 1-6
+.codex/config.toml
+  s_16a7cc35c73ffb::t_d34b6431c47624 1-7
+.cursor/rules/project.mdc
+  s_16a7cc35c73ffb::t_441124e24cfa6e 1-6
+.env.example
+  s_16a7cc35c73ffb::t_68ce495db0a08d 1-4
+.github/workflows/ci.yml
+  s_16a7cc35c73ffb::t_f6ac5207203a44 1-18
+.gitignore
+  s_16a7cc35c73ffb::t_a19bf93dcc9f6d 1-14
+.mcp.json.example
+  s_16a7cc35c73ffb::t_b394d7a8934c6e 1-8
+.pre-commit-config.yaml
+  s_16a7cc35c73ffb::t_fae36be428df70 1-7
+.python-version
+  s_16a7cc35c73ffb::t_d13998da54b993 1
+AGENTS.md
+  s_16a7cc35c73ffb::t_60d3b5a9f067cc 1-74
+CLAUDE.md
+  s_16a7cc35c73ffb::t_87ad7825fdb02e 1
+LICENSE
+  s_16a7cc35c73ffb::t_a4c2e725d5da64 1-21
+README.md
+  s_16a7cc35c73ffb::t_d015955535e3f8 1-93
+data/README.md
+  s_16a7cc35c73ffb::t_d5715becaa4c22 1-3
+docs/hypotheses.md
+  s_16a7cc35c73ffb::t_1339e3a992916b 1-57
+pyproject.toml
+  s_16a7cc35c73ffb::t_009aedb095ee9e 1-42
+src/llm_judge_causal_eval/__init__.py
+  s_16a7cc35c73ffb::t_a28a15cc72d05b 1-3
+tests/test_smoke.py
+  s_16a7cc35c73ffb::t_0128b0fb50ff93 1-5
+uv.lock
+  s_16a7cc35c73ffb::t_632ca53537cbf1 1-1142
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "e7c6cd15c49d9f8539afbf4fda7ec91fb5bd95ec",
+  "prompts": {},
+  "sessions": {
+    "s_16a7cc35c73ffb": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a26c4f-0404-7041-8d43-c0271b1f58be",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Dongin Kim <149898045+dkim949@users.noreply.github.com>"
+    }
+  }
+}
