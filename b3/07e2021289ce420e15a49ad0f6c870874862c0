@@ -1,0 +1,39 @@
+AGENTS.md
+  s_16a7cc35c73ffb::t_d6389f5533c1ed 7,9
+README.md
+  s_16a7cc35c73ffb::t_d825c1413caced 1,3,5-7,9-11,13,15,17-23,25,31-34,36-40,42,44-48,50,60-62,64,66-69,72,75,78-80,83-90
+docs/controlled-rewrites.md
+  s_16a7cc35c73ffb::t_81bb35c83592fe 6-34,62
+docs/data.md
+  s_16a7cc35c73ffb::t_6810d86f8d32a4 55,57-60,62
+docs/measurement.md
+  s_16a7cc35c73ffb::t_9d2cd3975f6b25 1-70
+docs/studies.md
+  s_16a7cc35c73ffb::t_e6cc61be373d16 1-94
+docs/study-template.md
+  s_16a7cc35c73ffb::t_074c654811e727 1-25
+pyproject.toml
+  s_16a7cc35c73ffb::t_476dfee14a948a 4
+src/llm_judge_causal_eval/intervention.py
+  s_16a7cc35c73ffb::t_1a0a8652ba6ec3 11,13-17,91-121
+src/llm_judge_causal_eval/rewrite_report.py
+  s_16a7cc35c73ffb::t_9522dc764c9211 11-12,17,19,31,33,41-48,54,58,64,66-67,70,81,83,89-91,99,114-137
+tests/test_score_comparison.py
+  s_16a7cc35c73ffb::t_361f3e57dd2155 1-53
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "b307e2021289ce420e15a49ad0f6c870874862c0",
+  "prompts": {},
+  "sessions": {
+    "s_16a7cc35c73ffb": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a26c4f-0404-7041-8d43-c0271b1f58be",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Dongin Kim <149898045+dkim949@users.noreply.github.com>"
+    }
+  }
+}
