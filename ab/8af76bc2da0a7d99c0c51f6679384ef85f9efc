@@ -1,0 +1,27 @@
+README.md
+  s_16a7cc35c73ffb::t_80ab98603eb2ca 40-43,48-54,66,70,86-91,96,105,109
+docs/controlled-rewrites.md
+  s_16a7cc35c73ffb::t_3b1383874a0d78 1-75
+docs/data.md
+  s_16a7cc35c73ffb::t_4090861314a775 41-54
+src/llm_judge_causal_eval/intervention.py
+  s_16a7cc35c73ffb::t_a0e64427b829c1 1-85
+src/llm_judge_causal_eval/rewrite_report.py
+  s_16a7cc35c73ffb::t_9f8d90609fc43b 1-179
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "ab8af76bc2da0a7d99c0c51f6679384ef85f9efc",
+  "prompts": {},
+  "sessions": {
+    "s_16a7cc35c73ffb": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a26c4f-0404-7041-8d43-c0271b1f58be",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Dongin Kim <149898045+dkim949@users.noreply.github.com>"
+    }
+  }
+}
